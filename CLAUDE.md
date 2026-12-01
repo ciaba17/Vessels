@@ -1,59 +1,69 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guida operativa per Claude Code in questo repository.
 
-## Project status
+## Progetto
 
-This repository is at the pre-code stage. The only real content is `NAVAL_PVP_prototipo_spec.md` (Italian), the full spec for the first prototype of a first-person 3D multiplayer naval PvP game. **Read the spec before doing any work.** It is the source of truth and is written as instructions for a coding agent.
+- Prototipo PvP navale 3D in prima persona, multiplayer. Unity 6.6, PC (Windows), URP, Input System, Netcode for GameObjects + Unity Transport.
+- **Fonte di verità:** `NAVAL_PVP_prototipo_spec.md` (in italiano). Leggila prima di iniziare qualsiasi lavoro. Questo file contiene solo regole operative: i dettagli di gioco stanno nella spec (§4-§10 regole, ruoli, sistemi, danni, stallo; §13 architettura; §14 fasi). Se spec e questo file si contraddicono, segnalalo all'utente invece di scegliere da solo.
+- **Stato attuale:** nessuna fase completata. Fase 0 non iniziata: non esistono ancora progetto Unity, script di build o test. Aggiorna questa riga a ogni fase completata.
 
-No Unity project, build scripts or tests exist yet. They are created in Phase 0. Once they exist, update this file with the real build, run and test commands (for example, Unity batchmode build and the Test Runner command line), and with the actual folder and assembly layout.
+## Workflow
 
-## Language conventions
+- Lavora **una fase alla volta** (spec §14). Non iniziare la fase N+1 finché i criteri di accettazione della fase N non sono soddisfatti.
+- Ogni fase deve lasciare il progetto compilabile e avviabile.
+- A fine fase scrivi un riepilogo breve: cosa è stato fatto, cosa no, come testarlo (spec §15).
+- Requisito ambiguo: scegli il comportamento più semplice, annotalo in `DECISIONS.md` e vai avanti. Non bloccarti. Se una parte è troppo costosa o rischiosa, proponi una semplificazione in `DECISIONS.md` e procedi con quella.
+- Funzionalità marcate "fuori scope" (spec §2, §16): non implementarle, ma mantieni l'architettura aperta a esse.
+- Idee non richieste vanno in `IDEAS.md`. Problemi noti vanno in `KNOWN_ISSUES.md` (fase 10).
+- Non fare commit né push se l'utente non lo chiede.
 
-- Design docs, in-game text and UI: **English**. Keep UI strings localizable, not hardcoded.
-- Code, identifiers and code comments: **English**.
+## Lingua
 
-## Workflow rules from the spec (section 0 and 15)
+- **Italiano:** documentazione di progetto (spec, design doc, `DECISIONS.md`, `IDEAS.md`, `KNOWN_ISSUES.md`, riepiloghi di fase, questo file).
+- **Inglese:** tutto ciò che riguarda la programmazione e il gioco: codice, identificatori, commenti, messaggi di commit, nomi di asset e scene, testo di gioco e UI.
+- Le stringhe UI sono sempre localizzabili, mai hardcoded nel codice.
 
-- Work **one phase at a time**, following spec section 14 (Phase 0 to Phase 10). Don't start phase N+1 until phase N's acceptance criteria are met. Every phase must leave the project compiling and runnable.
-- **No hardcoded balance numbers.** Damage, timings, health, cooldowns, respawn times, score weights and similar values go in ScriptableObjects or config files. The numbers in the spec are only starting values.
-- For ambiguous requirements, pick the simplest behavior, record it in `DECISIONS.md` and continue. Requirements that are too costly also go there, as a proposed simplification.
-- Items marked "fuori scope" (out of scope) must **not** be implemented, but the architecture must stay open to them. Keep `ShipClass`, `Role`, `Weapon` and `Era` generic (spec section 16).
-- Don't add unrequested features. Write those ideas in `IDEAS.md`.
-- At the end of each phase, write a short summary: what was done, what wasn't, and how to test it. Add automated tests for pure logic (damage, respawn rules, scoring). For anything that needs multiple players, write a step-by-step manual test scenario.
-- Use primitives and placeholder or free assets only.
-- Known problems go in `KNOWN_ISSUES.md` (Phase 10).
+## Bilanciamento e configurazione
 
-## Tech stack and architecture constraints
+- Nessun valore di bilanciamento hardcoded (danni, tempi, vita, cooldown, respawn, pesi del punteggio): va in ScriptableObject o file di config. I numeri della spec sono valori iniziali da tarare.
+- In generale niente numeri magici: usa costanti con nome o configurazione.
 
-- Unity 6.6, PC (Windows), URP, Input System package.
-- **Before installing packages, verify exact versions compatible with Unity 6.6 and record them in `DECISIONS.md`.** Before writing networking code, check the docs for the installed package version, because APIs change between versions.
-- Netcode for GameObjects + Unity Transport, **server-authoritative**:
-  - The server owns ship position and velocity, system state, damage, player health and minigame outcomes. The client runs the interaction, and the server validates the result.
-  - Test with host + client, but keep the code compatible with a future dedicated server. It must be possible to run several instances on one machine.
-  - Damage, fires, captain orders and radio messages are reliable network messages.
-  - Interpolate ships and players. The target is playable up to about 150 ms latency.
-- Ship movement is **simplified kinematic** (speed, acceleration, turning with inertia), not fluid dynamics.
-- Players walking on board are stored **relative to the ship** (parented to the ship or an equivalent), both locally and over the network. This is the core technical risk of Phases 1 and 2: players must not slide or jitter while the ship turns and accelerates.
-- Planned assembly definitions: `Core`, `Ship`, `Roles`, `Combat`, `Networking`, `UI`.
-- Prefer events over cross-references between components. Keep classes small, with no magic numbers.
-- Voice: Vivox or another solution with 3D positioning. Text chat is an acceptable stand-in until Phase 8. The fleet radio channel only lets the communications officer transmit.
+## Architettura
 
-## Core gameplay model (cross-cutting concepts)
+- Assembly definitions previste: `Core`, `Ship`, `Roles`, `Combat`, `Networking`, `UI`. Creale in fase 0. Proposta: `Core` non dipende da nulla, il grafo delle dipendenze resta aciclico.
+- **Server autoritativo** su posizione e velocità delle navi, stato dei sistemi, danni, salute dei giocatori ed esito dei minigiochi. Il client esegue l'interazione, il server ne convalida l'esito.
+- Damage, incendi, ordini del capitano e messaggi radio sono messaggi di rete **affidabili**.
+- I giocatori a bordo sono salvati **relativi alla nave** (parent o equivalente), sia in locale sia in rete. È il rischio tecnico principale delle fasi 1 e 2: nessuno scivolamento o tremolio durante virate e accelerazioni.
+- Interpolazione per navi e giocatori. Target di gioco: fino a ~150 ms di latenza.
+- Movimento nave: cinematico semplificato (velocità, accelerazione, virata con inerzia). Niente fluidodinamica.
+- Il codice deve funzionare anche con un server dedicato futuro. Deve essere possibile avviare più istanze sulla stessa macchina.
+- Preferisci eventi a riferimenti incrociati tra componenti. Classi piccole.
+- Mantieni generici `ShipClass`, `Role`, `Weapon` ed `Era` (spec §16).
+- Voce: Vivox o altra soluzione con posizionamento 3D. Fino alla fase 8 va bene la chat testuale come sostituto. Il canale radio di flotta permette di trasmettere solo all'addetto alle comunicazioni.
 
-- **Ship = systems + compartments.** The systems are hull, engines, rudder, weapons, radio, power, and fire/leak events. 6-8 hit zones map impacts to specific systems and also hurt players inside the struck compartment. Unhandled events get worse over time. A simple "director" modulates event frequency to alternate tension peaks with 10-30 s breathing windows.
-- **Roles vs stations:** each player picks a primary role (captain/helm, engines, gunner, comms). Any free station can be used by anyone, at reduced effectiveness (about 50-60%) unless it is their primary role.
-- **Minigames and tasks:** active interaction in the 3D world (not hold-to-complete), lasting 10-30 s, with a success or failure outcome. Common tasks give temporary or capped ship bonuses.
-- **Hull at 0 → stall:** an emergency task sequence involving all roles, with a 60-90 s timer. Success restores part of the hull. Another hit or a timeout sinks the ship permanently, and its crew becomes spectators.
-- **Match:** 2 teams × 2 ships × 4 players, but it must also be playable with 2-4 people (unmanned ships are simple bots or stationary targets). Win by sinking every enemy ship, or by points at the 20-minute limit.
+## Pacchetti e networking
 
-## Engineering Philosophy
+- Prima di installare un pacchetto, verifica la versione esatta compatibile con Unity 6.6 e registrala in `DECISIONS.md`.
+- Prima di scrivere codice di rete, leggi la documentazione della versione installata di Netcode e Unity Transport. Non fidarti delle API che ricordi: cambiano tra versioni.
 
-- Prefer simple solutions over unnecessary abstractions.
-- Reuse existing code before introducing new systems.
-- Avoid unnecessary dependencies and frameworks.
-- Keep systems modular where complexity justifies it.
-- Never sacrifice correctness, security or performance for fewer lines of code.
-- Profile before optimizing.
-- Do not refactor unrelated code.
-- Every abstraction must justify its existence.
+## Unity
+
+- Aggiungi un `.gitignore` per Unity in fase 0 (almeno `Library/`, `Temp/`, `Logs/`, `Obj/`, `Build/`, `UserSettings/`). Non versionare file generati.
+- Versiona i file `.meta` insieme agli asset. Sposta o rinomina asset solo dall'Editor o con `git mv` insieme al rispettivo `.meta`.
+
+## Build, avvio e test
+
+Non ancora definiti. Quando esistono (fase 0), scrivi qui:
+- comando di build batchmode;
+- comando del Test Runner da riga di comando;
+- come avviare host + client in locale;
+- layout di cartelle e assembly.
+
+## Filosofia di ingegneria
+
+- Preferisci soluzioni semplici. Ogni astrazione deve giustificare la propria esistenza.
+- Riusa il codice esistente prima di introdurre un nuovo sistema. Evita dipendenze e framework non necessari.
+- Non fare refactor di codice non correlato.
+- Profila prima di ottimizzare.
+- Correttezza, sicurezza e prestazioni non si sacrificano per avere meno righe.
