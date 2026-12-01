@@ -5,7 +5,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Vessels.Core",
-        "Vessels.Ship"
+        "Vessels.Ship",
+        "Vessels.Networking"
     ],
     "includePlatforms": [
         "Editor"

@@ -2,7 +2,10 @@
     "name": "Vessels.UI",
     "rootNamespace": "Vessels.UI",
     "references": [
-        "Vessels.Core"
+        "Vessels.Core",
+        "Vessels.Networking",
+        "Unity.Localization",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -16,7 +17,13 @@ namespace Vessels.Core.Sea
 
         public IReadOnlyList<Wave> Waves => waves;
 
-        /// <summary>Seconds since the sea started. Single place to swap in a network clock later.</summary>
-        public static float CurrentTime => Time.timeSinceLevelLoad;
+        /// <summary>
+        /// Clock the sea runs on, in seconds. Networking sets it to the shared network time so every peer
+        /// draws the same waves; when unset the sea runs on local level time.
+        /// </summary>
+        public static Func<double> TimeSource { get; set; }
+
+        /// <summary>Seconds since the sea started, on <see cref="TimeSource"/> when set.</summary>
+        public static float CurrentTime => TimeSource != null ? (float)TimeSource() : Time.timeSinceLevelLoad;
     }
 }

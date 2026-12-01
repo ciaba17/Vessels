@@ -4,7 +4,8 @@
     "references": [
         "Vessels.Core",
         "Vessels.Ship",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.Netcode.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

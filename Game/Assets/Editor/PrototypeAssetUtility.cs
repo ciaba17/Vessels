@@ -63,6 +63,24 @@ namespace Vessels.Editor
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        public static void SetReferences(Object target, string field, Object[] values)
+        {
+            var serialized = new SerializedObject(target);
+            var property = serialized.FindProperty(field);
+            if (property == null || !property.isArray)
+            {
+                throw new System.ArgumentException($"{target.GetType().Name} has no serialized array '{field}'");
+            }
+
+            property.arraySize = values.Length;
+            for (var i = 0; i < values.Length; i++)
+            {
+                property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         public static GameObject Child(string name, Transform parent, Vector3 localPosition)
         {
             var child = new GameObject(name);

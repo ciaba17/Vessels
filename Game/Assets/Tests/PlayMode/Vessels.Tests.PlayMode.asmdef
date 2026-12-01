@@ -6,7 +6,10 @@
         "UnityEditor.TestRunner",
         "Vessels.Core",
         "Vessels.Ship",
-        "Vessels.Roles"
+        "Vessels.Roles",
+        "Vessels.Networking",
+        "Unity.Netcode.Runtime",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

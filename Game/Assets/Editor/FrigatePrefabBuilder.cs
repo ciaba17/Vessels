@@ -1,16 +1,19 @@
+using Unity.Netcode;
 using UnityEditor;
 using UnityEngine;
 using Vessels.Core.Sea;
 using Vessels.Roles.Stations;
 using Vessels.Ship;
 using Vessels.Ship.Movement;
+using Vessels.Ship.Networking;
 using static Vessels.Editor.PrototypeAssetUtility;
 
 namespace Vessels.Editor
 {
     /// <summary>
     /// Builds the placeholder frigate from primitives: hull, main deck, bridge superstructure, a ramp to
-    /// the lower deck, engine room, magazine, lights, the helm console and the crew spawn point.
+    /// the lower deck, engine room, magazine, lights, the helm console, the crew spawn point and berths, and
+    /// the network components that let the server drive it.
     /// Ship-local axes: +Z bow, +X starboard, Y = 0 at the waterline.
     /// </summary>
     internal static class FrigatePrefabBuilder
@@ -59,6 +62,10 @@ namespace Vessels.Editor
         private const float WindowSill = 1.1f;
         private const float WindowTop = 2.5f;
 
+        // Crew berths: a row across the bridge, behind the helm, facing the bow.
+        private const float BerthZ = 8.5f;
+        private static readonly float[] BerthX = { -2.4f, -0.8f, 0.8f, 2.4f };
+
         private const float BowLength = 6f;
         private const float BowDeckDrop = 0.05f;
 
@@ -67,15 +74,18 @@ namespace Vessels.Editor
             ShipMovementConfig movement,
             ShipWaveMotionConfig waveMotion,
             SeaConfig sea,
+            ShipNetworkConfig network,
             FrigateMaterials materials)
         {
             var root = new GameObject("Frigate");
             try
             {
+                root.AddComponent<NetworkObject>();
                 var controller = root.AddComponent<ShipController>();
                 SetReference(controller, "movement", movement);
                 SetReference(controller, "waveMotion", waveMotion);
                 SetReference(controller, "sea", sea);
+                SetReference(root.AddComponent<ShipNetworkSync>(), "config", network);
 
                 BuildHull(root.transform, materials);
                 BuildMainDeck(root.transform, materials);
@@ -86,7 +96,8 @@ namespace Vessels.Editor
                 BuildRoomAnchors(root.transform);
 
                 var spawn = Child("SpawnPoints", root.transform, Vector3.zero);
-                Child("Bridge", spawn.transform, new Vector3(0f, MainDeckY, 8.5f));
+                Child("Bridge", spawn.transform, new Vector3(0f, MainDeckY, BerthZ));
+                BuildBerths(root, spawn.transform);
 
                 EnsureFolder(System.IO.Path.GetDirectoryName(prefabPath));
                 return PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
@@ -280,6 +291,17 @@ namespace Vessels.Editor
                 new Vector3(baseDiameter, baseHeight * 0.5f, baseDiameter), Quaternion.identity, m.Superstructure);
             Box("Barrel", turret, new Vector3(0f, baseHeight * 0.7f, barrelLength * 0.5f + baseDiameter * 0.3f),
                 new Vector3(0.3f, 0.3f, barrelLength), Quaternion.identity, m.Machinery);
+        }
+
+        private static void BuildBerths(GameObject ship, Transform spawnPoints)
+        {
+            var berths = new Object[BerthX.Length];
+            for (var i = 0; i < BerthX.Length; i++)
+            {
+                berths[i] = Child($"Berth{i + 1}", spawnPoints, new Vector3(BerthX[i], MainDeckY, BerthZ)).transform;
+            }
+
+            SetReferences(ship.AddComponent<ShipCrewBerths>(), "berths", berths);
         }
 
         /// <summary>Named points at the centre of each room, for spawns, compartments and damage zones later.</summary>

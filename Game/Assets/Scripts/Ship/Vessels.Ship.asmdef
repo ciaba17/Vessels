@@ -2,7 +2,8 @@
     "name": "Vessels.Ship",
     "rootNamespace": "Vessels.Ship",
     "references": [
-        "Vessels.Core"
+        "Vessels.Core",
+        "Unity.Netcode.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

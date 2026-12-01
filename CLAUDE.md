@@ -6,7 +6,7 @@ Guida operativa per Claude Code in questo repository.
 
 - Prototipo PvP navale 3D in prima persona, multiplayer. Unity 6.6, PC (Windows), URP, Input System, Netcode for GameObjects + Unity Transport.
 - **Fonte di verità:** `NAVAL_PVP_prototipo_spec.md` (in italiano). Leggila prima di iniziare qualsiasi lavoro. Questo file contiene solo regole operative: i dettagli di gioco stanno nella spec (§4-§10 regole, ruoli, sistemi, danni, stallo; §13 architettura; §14 fasi). Se spec e questo file si contraddicono, segnalalo all'utente invece di scegliere da solo.
-- **Stato attuale:** fase 1 completata (nave e movimento, singleplayer). Prossima: fase 2 (multiplayer base). Aggiorna questa riga a ogni fase completata.
+- **Stato attuale:** fase 2 completata (multiplayer base: host/client, lobby minima, nave e marinai sincronizzati). Prossima: fase 3 (postazioni e ruoli). Aggiorna questa riga a ogni fase completata.
 
 ## Workflow
 
@@ -59,16 +59,17 @@ Progetto Unity in `Game/` (Unity 6000.6.11f1). Comandi dalla root del repository
 - **Build batchmode (Windows):** `unity build Game --target StandaloneWindows64 --output Game/Build/Windows/Vessels.exe`
 - **Test con Editor chiuso:** `unity test Game --mode EditMode --output <cartella fuori dal repo>/editmode.xml` (exit 0 = tutti passati, 8 = test falliti).
 - **Test con Editor aperto:** `unity command test run --mode editor --project-path Game` (`unity test` rifiuta un progetto già aperto). PlayMode: `unity command test run --mode playmode --async-tests true --project-path Game`, poi `unity command test status` fino a `completed`.
-- **Rigenerare nave, giocatore e scena:** menu `Vessels > Build Phase 1 Prototype` oppure `unity command script eval "Vessels.Editor.PrototypeSceneBuilder.BuildAll();" --project-path Game`. Non modificare a mano prefab e oggetti generati: cambia il builder.
+- **Rigenerare nave, giocatore e scena:** menu `Vessels > Build Prototype` oppure `unity command script eval "Vessels.Editor.PrototypeSceneBuilder.BuildAll();" --project-path Game`. Non modificare a mano prefab e oggetti generati: cambia il builder.
 - **Aprire il progetto:** `unity open Game`; attendere con `unity status --until-ready --project-path Game`. Il pacchetto `com.unity.pipeline` permette di pilotare l'Editor aperto (`unity command ...`).
-- **Host + client in locale:** non ancora disponibile (fase 2).
+- **Host + client in locale:** menu *Host game* / *Join game* all'avvio, oppure argomenti `-mode host|client|server`, `-address`, `-port` sulla build (non `-ip`: vedi `DECISIONS.md`). Dettagli e test manuale multiplayer in `README.md`.
+- **Build per un'altra piattaforma** (es. Linux per istanze di prova): cambiare prima la piattaforma attiva, perché il contenuto Addressables (tabelle di stringhe) si costruisce per quella.
 
 Layout:
 - `Game/Assets/Scenes/Main.unity`: unica scena in build.
 - `Game/Assets/Scripts/<Modulo>/`: un'assembly per modulo, `Vessels.Core`, `Vessels.Ship`, `Vessels.Roles`, `Vessels.Combat`, `Vessels.Networking`, `Vessels.UI`. `Vessels.Core` non dipende da nulla; grafo proposto in `DECISIONS.md`.
 - `Game/Assets/Tests/EditMode/`: assembly `Vessels.Tests.EditMode`. `AssemblyGraphTests` verifica che il grafo delle assembly resti aciclico e che Core non dipenda da altro.
 - `Game/Assets/Tests/PlayMode/`: assembly `Vessels.Tests.PlayMode` (solo Editor), test di accettazione con i prefab reali.
-- `Game/Assets/Editor/`: assembly `Vessels.Editor` (solo Editor), builder del prototipo. `Game/Assets/Config/`: valori di bilanciamento. `Game/Assets/Prefabs/`: `Ships/Frigate`, `Crew/CrewMember`.
+- `Game/Assets/Editor/`: assembly `Vessels.Editor` (solo Editor), builder del prototipo. `Game/Assets/Config/`: valori di bilanciamento e configurazione. `Game/Assets/Prefabs/`: `Ships/Frigate`, `Crew/CrewMember`. `Game/Assets/Localization/`: tabella di stringhe `UI`.
 - `Game/Build/`: output delle build, ignorato da git.
 
 ## Filosofia di ingegneria

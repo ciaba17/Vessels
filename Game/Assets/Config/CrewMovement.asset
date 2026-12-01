@@ -20,3 +20,4 @@ MonoBehaviour:
     lookSensitivity: 0.1
     maxPitch: 85
     interactRange: 2.5
+    reachValidationTolerance: 1

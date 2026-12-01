@@ -2,7 +2,11 @@
     "name": "Vessels.Networking",
     "rootNamespace": "Vessels.Networking",
     "references": [
-        "Vessels.Core"
+        "Vessels.Core",
+        "Vessels.Ship",
+        "Vessels.Roles",
+        "Unity.Netcode.Runtime",
+        "Unity.Networking.Transport"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
