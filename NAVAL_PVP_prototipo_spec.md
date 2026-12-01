@@ -237,7 +237,7 @@ Obiettivo: nessun ruolo resta mai senza qualcosa di utile e **divertente** da fa
   - **Radar/sensori:** l'addetto alle comunicazioni vede i contatti entro **6-8 km** sulla mappa tattica e può condividerli con la flotta.
   - Oltre la portata radar: nessun contatto, salvo informazioni ricevute via radio dalle navi alleate.
 - **Fuoco amico: disattivato.** I proiettili **attraversano le navi alleate** senza danneggiarle né i giocatori a bordo. Solo le navi nemiche subiscono danno.
-- **Giocatori ai danni:** l'impatto nel compartimento colpito infligce **danno d'area** proporzionale al colpo a tutti i giocatori presenti. I giocatori hanno una **barra vita**: resta ferito con vita ridotta (visibile in HUD e ai compagni), muore solo quando la vita arriva a 0. La vita a 0 gestisce respawn (sezione 10).
+- **Giocatori ai danni:** l'impatto nel compartimento colpito infligge **danno d'area** proporzionale al colpo a tutti i giocatori presenti. I giocatori hanno una **barra vita**: resta ferito con vita ridotta (visibile in HUD e ai compagni), muore solo quando la vita arriva a 0. Con la vita a 0 si applica il respawn (sezione 10).
 - **Feedback chiaro:** ogni colpo deve avere effetti visivi, sonori e di scossa della telecamera; ogni sistema danneggiato deve avere un indicatore visibile sia in plancia sia nel luogo fisico.
 
 ---
@@ -339,7 +339,7 @@ Ogni fase ha **obiettivo**, **da fare** e **criteri di accettazione**. Non passa
 
 ### Fase 8 — Comunicazioni e ordini
 - **Da fare:** chat testuale nave e flotta con le **regole di accesso della voce** (canale di flotta riservato all'addetto alle comunicazioni), radar/contatti condivisi, ordini del capitano con notifiche, ping. L'**astrazione del sistema vocale** è già predisposta: la voce vera e propria (Vivox o equivalente) si collega qui solo se disponibile senza bloccare la fase, altrimenti la chat resta il sostituto ufficiale.
-- **Accettazione:** il capitano assegna un ordine e il destinatario lo vede in HUD; le comunicazioni tra due navi funzionano solo tramite l'addetto alle comunicazioni (chat di flotta accessibile solo a chi trasmette); il codice vocale è intercambiabile senza modifiche alle regole.
+- **Accettazione:** il capitano assegna un ordine e il destinatario lo vede in HUD; le comunicazioni tra due navi funzionano solo tramite l'addetto alle comunicazioni (solo l'addetto alle comunicazioni trasmette sulla chat di flotta; l'ascolto segue la sezione 8); il codice vocale è intercambiabile senza modifiche alle regole.
 
 ### Fase 9 — Flotta (2 navi per squadra) e ritmo
 - **Da fare:** partita completa 2 contro 2 navi (4 vs 4 giocatori per nave = 16 giocatori), direttore di intensità, mappa con isole, bilanciamento iniziale.
