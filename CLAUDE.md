@@ -20,9 +20,9 @@ Guida operativa per Claude Code in questo repository.
 
 ## Lingua
 
-- Codice, identificatori, commenti e testo di gioco (incluse le UI): **inglese**.
+- **Italiano:** documentazione di progetto (spec, design doc, `DECISIONS.md`, `IDEAS.md`, `KNOWN_ISSUES.md`, riepiloghi di fase, questo file).
+- **Inglese:** tutto ciò che riguarda la programmazione e il gioco: codice, identificatori, commenti, messaggi di commit, nomi di asset e scene, testo di gioco e UI.
 - Le stringhe UI sono sempre localizzabili, mai hardcoded nel codice.
-- Design doc: non ancora deciso. La spec (§0 e §15) è in italiano. Fino a una decisione, usa la lingua del documento che stai modificando.
 
 ## Bilanciamento e configurazione
 
