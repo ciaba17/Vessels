@@ -1,0 +1,14 @@
+{
+  "extraKnownMarketplaces": {
+    "claude-plugins-official": {
+      "source": { "source": "github", "repo": "anthropics/claude-plugins-official" }
+    },
+    "unity-agent-plugin": {
+      "source": { "source": "github", "repo": "Unity-Technologies/unity-agent-plugin" }
+    }
+  },
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": true,
+    "unity@unity-agent-plugin": true
+  }
+}

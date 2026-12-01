@@ -1,0 +1,16 @@
+{
+    "name": "Vessels.Combat",
+    "rootNamespace": "Vessels.Combat",
+    "references": [
+        "Vessels.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

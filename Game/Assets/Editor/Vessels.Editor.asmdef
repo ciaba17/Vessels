@@ -1,0 +1,21 @@
+{
+    "name": "Vessels.Editor",
+    "rootNamespace": "Vessels.Editor",
+    "references": [
+        "Vessels.Core",
+        "Vessels.Ship",
+        "Vessels.Roles",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
