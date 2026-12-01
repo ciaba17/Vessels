@@ -10,7 +10,7 @@ No Unity project, build scripts or tests exist yet. They are created in Phase 0.
 
 ## Language conventions
 
-- Design docs, in-game text and UI: **Italian**. Keep UI strings localizable, not hardcoded.
+- Design docs, in-game text and UI: **English**. Keep UI strings localizable, not hardcoded.
 - Code, identifiers and code comments: **English**.
 
 ## Workflow rules from the spec (section 0 and 15)
@@ -46,3 +46,14 @@ No Unity project, build scripts or tests exist yet. They are created in Phase 0.
 - **Minigames and tasks:** active interaction in the 3D world (not hold-to-complete), lasting 10-30 s, with a success or failure outcome. Common tasks give temporary or capped ship bonuses.
 - **Hull at 0 → stall:** an emergency task sequence involving all roles, with a 60-90 s timer. Success restores part of the hull. Another hit or a timeout sinks the ship permanently, and its crew becomes spectators.
 - **Match:** 2 teams × 2 ships × 4 players, but it must also be playable with 2-4 people (unmanned ships are simple bots or stationary targets). Win by sinking every enemy ship, or by points at the 20-minute limit.
+
+## Engineering Philosophy
+
+- Prefer simple solutions over unnecessary abstractions.
+- Reuse existing code before introducing new systems.
+- Avoid unnecessary dependencies and frameworks.
+- Keep systems modular where complexity justifies it.
+- Never sacrifice correctness, security or performance for fewer lines of code.
+- Profile before optimizing.
+- Do not refactor unrelated code.
+- Every abstraction must justify its existence.
