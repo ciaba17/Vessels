@@ -1,7 +1,7 @@
 # NAVAL PvP — Specifica del primo prototipo
 
 > Documento destinato a un agente di codice. Descrive cosa costruire, in quale ordine e come verificare che funzioni.
-> Lingua del progetto: italiano per design e UI, inglese per codice e commenti.
+> Lingua del progetto: italiano per la documentazione di design, inglese per codice, commenti, testo di gioco e UI.
 
 ---
 
@@ -245,7 +245,7 @@ Obiettivo: nessun ruolo resta mai senza qualcosa di utile e **divertente** da fa
 - **Comunicazioni:** mappa radar, lista contatti, indicatore del canale di flotta.
 - **Artigliere:** mirino, munizioni, ricarica, indicatore dell'arco di tiro.
 - **Motori:** pannello energia, lista sistemi danneggiati con priorità.
-- Testi e UI in **italiano** (struttura localizzabile).
+- Testi e UI in **inglese** (struttura localizzabile).
 
 ---
 
