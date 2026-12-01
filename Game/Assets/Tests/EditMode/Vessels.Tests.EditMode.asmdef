@@ -3,7 +3,9 @@
     "rootNamespace": "Vessels.Tests.EditMode",
     "references": [
         "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner"
+        "UnityEditor.TestRunner",
+        "Vessels.Core",
+        "Vessels.Ship"
     ],
     "includePlatforms": [
         "Editor"

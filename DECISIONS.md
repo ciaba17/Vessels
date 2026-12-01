@@ -40,3 +40,41 @@ Netcode for GameObjects e Unity Transport **non** sono installati in fase 0: si 
 ### Build e test
 - Build e test si lanciano con la Unity CLI (`unity build`, `unity test`): sono comandi batchmode e non serve uno script di build personalizzato. Comandi esatti in `README.md`.
 - Output delle build in `Game/Build/<Piattaforma>/` (ignorato da git).
+
+## Fase 1 — Nave e movimento (2026-12-01)
+
+### Giocatore a bordo (rischio tecnico principale)
+- **Il marinaio è figlio del transform della nave** e usa un `CharacterController`. Il moto della nave lo trascina rigidamente; `CrewMotor` aggiunge solo la camminata relativa al ponte.
+- **Ordine di esecuzione:** `ShipController` gira prima di tutto (`DefaultExecutionOrder(-100)`), sposta la nave e chiama `Physics.SyncTransforms()`; poi `CrewMotor` muove il controller contro il ponte del frame corrente. Nave, marinaio e camera si aggiornano tutti in `Update`, nello stesso frame: niente tremolio da disallineamento tra `FixedUpdate` e rendering.
+- **Visuale relativa alla nave:** imbardata e beccheggio della camera sono rotazioni locali, quindi la vista ruota con la nave.
+- Verificato da test PlayMode: un marinaio fermo durante 10 s di virata a tutta forza si sposta di meno di 2 cm sul ponte; il percorso plancia → sala macchine si completa con la nave in virata e accelerazione.
+- **Per la fase 2:** la posizione da sincronizzare è quella locale alla nave (`NetworkObject` del marinaio figlio di quello della nave, `NetworkTransform` in spazio locale). Da verificare sulla documentazione di Netcode installato.
+
+### Nave
+- **Modello cinematico** (`ShipKinematics`, funzione pura): la velocità insegue la manetta con accelerazione/decelerazione limitate, la velocità di virata insegue il timone con un'accelerazione angolare limitata (inerzia), il timone ha effetto solo con la nave in moto (pieno effetto da `fullRudderEffectSpeed`). Retromarcia con velocità massima ridotta.
+- **Manetta e timone restano dove li si lascia** (`HelmState`): si muovono tenendo premuto il comando, a velocità configurabile. Così il timoniere può lasciare il timone e la nave continua la manovra (necessario per il criterio di accettazione). Manetta continua da -1 a +1, non a scatti come un telegrafo vero: più semplice.
+- **Moto sulle onde:** sollevamento, beccheggio e rollio calcolati campionando il mare a prua, poppa, dritta e sinistra, scalati da fattori di risposta. Sono applicati alla root della nave (non a un figlio), così il ponte su cui cammina il giocatore è lo stesso transform che verrà sincronizzato in rete.
+- La simulazione avanza in `Update` con `deltaTime` variabile. In fase 2 lo step passerà al tick del server; la logica pura non cambia.
+- **Dimensioni:** 62 m (scafo 56 m + prua) per 12 m, più piccola di una fregata reale, perché ogni postazione stia entro 15 s a piedi dal ponte (spec §5). Plancia → sala macchine: circa 9 s camminando.
+- Valori iniziali in `Game/Assets/Config/` (`FrigateMovement`, `FrigateWaveMotion`, `SeaConfig`, `CrewMovement`): velocità massima 12 m/s (~23 nodi), virata massima 8°/s, camminata 4 m/s, corsa 6,5 m/s.
+
+### Mare
+- **Somma di onde sinusoidali** (`WaveField`, funzione pura della posizione e del tempo), condivisa dalla mesh del mare e dal moto della nave. Il tempo passa da un unico punto (`SeaConfig.CurrentTime`), da sostituire con il tempo di rete in fase 2 perché tutti vedano le stesse onde.
+- **Mesh su CPU:** griglia 400 m × 400 m (161×161 vertici) che segue la camera agganciata al passo della griglia, con normali analitiche e onde che si smorzano verso il bordo; oltre, un piano piatto fino all'orizzonte, appena sotto il cavo più basso. Più semplice di uno shader; da spostare su GPU solo se la profilazione lo richiede.
+- Nessun collider sul mare: le murate (1,1 m) impediscono di cadere fuori bordo.
+
+### Interni e postazioni
+- La nave è costruita con primitive da un builder Editor (`Vessels > Build Phase 1 Prototype`, assembly `Vessels.Editor`, solo Editor, in `Game/Assets/Editor/`). Il builder rigenera materiali, prefab (`Frigate`, `CrewMember`) e gli oggetti della scena `Main`; le configurazioni le crea solo se mancano, così la taratura non si perde.
+- Layout: plancia e sala radio nella sovrastruttura sul ponte principale; rampa a sinistra verso il ponte inferiore (corridoio centrale), sala macchine a poppa, deposito munizioni a prua, cannone sul ponte di prua. Pavimenti colorati per riconoscere le stanze (plancia blu, radio verde, sala macchine arancione, deposito giallo).
+- Punti di ancoraggio per stanza (`Rooms/...`) e punto di spawn (`SpawnPoints/Bridge`) nel prefab, utili per spawn, compartimenti e zone di danno nelle fasi successive.
+- **Postazione minima:** classe base `Station` (una persona alla volta) e `HelmStation`. Si prende e si lascia con *Interact* guardando la console; mentre si è al timone la camminata è bloccata e la vista resta libera. Il sistema completo di postazioni e ruoli è della fase 3.
+- Il raycast di interazione ignora i collider del giocatore stesso (il raggio parte dentro il suo `CharacterController`, che altrimenti viene colpito per primo).
+
+### Input e UI
+- Si usa il file azioni del template (`InputSystem_Actions`) già impostato come azioni project-wide. Tolta l'interazione *Hold* da `Player/Interact` (serve un tasto a pressione). Aggiunta la mappa `Helm`: `Throttle` (W/S, frecce su/giù), `Rudder` (A/D, frecce sinistra/destra), `CenterRudder` (X), più le associazioni per gamepad.
+- **Nessun testo UI in fase 1:** lo stato della nave si legge dagli strumenti fisici sulla console (leva della manetta, ago del timone, ago della velocità) e l'HUD è solo un mirino. Il pacchetto Localization si installa quando serve il primo testo UI (fase 3), dopo averne verificato la versione.
+- Clic sinistro riaggancia il cursore se è stato liberato (Esc nell'Editor).
+
+### Assembly
+- Codice del giocatore (`Crew/`) e postazioni (`Stations/`) in `Vessels.Roles`, che ora dipende da `Vessels.Core`, `Vessels.Ship` e `Unity.InputSystem`, come da grafo proposto. Mare in `Vessels.Core` (serve sia alla nave sia all'ambiente). Strumenti della console in `Vessels.Ship`.
+- Nuova assembly di test `Vessels.Tests.PlayMode` (`Game/Assets/Tests/PlayMode/`), che carica i prefab con `AssetDatabase` e quindi gira solo nell'Editor.

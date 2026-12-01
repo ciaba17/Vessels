@@ -2,7 +2,9 @@
     "name": "Vessels.Roles",
     "rootNamespace": "Vessels.Roles",
     "references": [
-        "Vessels.Core"
+        "Vessels.Core",
+        "Vessels.Ship",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

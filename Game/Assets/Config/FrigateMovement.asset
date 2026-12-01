@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82edf1d778fc71a68b7b0cd0afbb9c36, type: 3}
+  m_Name: FrigateMovement
+  m_EditorClassIdentifier: Vessels.Ship::Vessels.Ship.Movement.ShipMovementConfig
+  settings:
+    maxForwardSpeed: 12
+    maxReverseSpeed: 4
+    acceleration: 1.2
+    deceleration: 1.8
+    maxTurnRate: 8
+    turnAcceleration: 4
+    fullRudderEffectSpeed: 6
+    throttleChangeRate: 0.5
+    rudderChangeRate: 0.6
