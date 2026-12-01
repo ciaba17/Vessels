@@ -17,6 +17,7 @@ Guida operativa per Claude Code in questo repository.
 - Funzionalità marcate "fuori scope" (spec §2, §16): non implementarle, ma mantieni l'architettura aperta a esse.
 - Idee non richieste vanno in `IDEAS.md`. Problemi noti vanno in `KNOWN_ISSUES.md` (fase 10).
 - Non fare commit né push se l'utente non lo chiede.
+- **Fail-closed:** se non puoi eseguire un'operazione o rispettarne i requisiti, fermati, spiega il problema e chiedi indicazioni. Non inventare workaround, sostituzioni o alternative che alterino lo scopo, i requisiti o il risultato richiesto. Procedi con un'alternativa solo dopo l'approvazione dell'utente.
 
 ## Lingua
 
@@ -67,3 +68,4 @@ Non ancora definiti. Quando esistono (fase 0), scrivi qui:
 - Non fare refactor di codice non correlato.
 - Profila prima di ottimizzare.
 - Correttezza, sicurezza e prestazioni non si sacrificano per avere meno righe.
+
