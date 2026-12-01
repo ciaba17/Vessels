@@ -82,8 +82,18 @@ Il gioco si gioca su due livelli:
 
 ### Condizione di vittoria
 - Vince la flotta che **affonda tutte le navi avversarie**.
-- **Limite di tempo: 20 minuti.** Allo scadere vince chi ha più punti. Punteggio base: navi nemiche affondate (peso alto) + integrità residua totale delle proprie navi + danni inflitti.
-- Parametri tutti configurabili.
+- **Limite di tempo: 20 minuti.** Allo scadere vince chi ha più punti.
+- **Formula di punteggio (valori iniziali, pesi tutti configurabili):**
+  - **1000** punti per ogni nave nemica affondata;
+  - **+1 punto** per ogni **1%** di scafo residuo delle proprie navi (somma delle navi della squadra);
+  - **+10 punti** per ogni **1%** di danno inflitto a scafo e sistemi delle navi nemiche.
+
+### Incontri e scala del mare (stile World of Warships)
+- La mappa è **piccola, pochi chilometri per lato** (ordine di grandezza ~4×4 km, configurabile).
+- Le due flotte **spawnano ai lati opposti** e **convergono entro il primo minuto** dopo il briefing: non c'è una caccia lunga, l'incontro è rapido e quasi garantito.
+- Il radar/minimappa dell'addetto alle comunicazioni segnala i contatti per guidare l'avvicinamento (portate in sezione 9).
+- **Collisioni:** le isole **bloccano** la nave con rallentamento e danno leggero (mai uno scafo a 0 da un urto). I confini della mappa sono un **muro invisibile**.
+- La nave **non si arena mai**: non esiste uno stallo da fondale. L'unico stallo è quello da scafo a 0 (sezione 10).
 
 ### Durata
 - Partita target: **15-20 minuti**. Obiettivo di design: nessun giocatore deve restare inattivo a lungo (vedi sezione 10).
@@ -105,8 +115,20 @@ La nave è un **modello a sistemi e compartimenti**. Ogni sistema ha uno stato d
 | Energia | Alimenta gli altri sistemi | Altri sistemi funzionano a potenza ridotta |
 | Incendi / falle | Eventi che peggiorano nel tempo se ignorati | Danno continuo agli altri sistemi |
 
+### Resistenza e zone di danno (valori iniziali da tarare)
+- **Resistenza:** una nave regge circa **8-12 colpi** in area scafo prima di affondare (hp scafo configurabile; riferimento ~10 colpi standard a piena integrità). Scontri brevi e violenti, coerenti con partite da 15-20 minuti.
+- **Zone di danno = hitbox fisiche:** la nave ha **6-8 volumi di collisione visibili** (prua/armi, torre/plancia, scafo centrale, sala macchine, timone, poppa...). Il **punto d'impatto reale** del proiettile seleziona la zona e quindi il sistema colpito: mira mirata ha conseguenze leggibili.
+- Ogni zona colpita consuma sia la risorsa del sistema sia una quota di scafo.
+
+### Sistema energia
+- L'energia è una **potenza totale fissa** che il motorista ripartisce su **3 leve con pesi fissi**: motori, armi, radio (valori iniziali: totale 100, pesi configurabili).
+- Ogni sistema ha una quota minima per funzionare a pieno; sotto la quota il sistema va a **potenza ridotta**.
+- Chiedere più potenza di quanta ne sia disponibile genera **sovraccarico** (evento da gestire, voce "Incendi / falle" della tabella sopra).
+- A energia **0**: tutti i sistemi al minimo (nave lenta, armi bloccate, radio disturbata).
+
 ### Meccanica "tensione"
 - Il danno subito genera **eventi** (incendio in un compartimento, falla, sovraccarico). Se non vengono gestiti, peggiorano ogni X secondi.
+- **Risoluzione degli eventi:** ogni incendio o falla è un **evento con minigioco dedicato** (incendio → estintore su un punto preciso; falla → pannello di taratura in sequenza). Finché non è risolto, l'evento infligge **danno continuo** a scafo e sistemi del compartimento.
 - Più eventi contemporanei aumentano la pressione sull'equipaggio: è il meccanismo principale per ottenere il ritmo frenetico.
 - Dopo ogni attacco ci devono essere **finestre di respiro** (10-30 secondi) in cui il carico cala, per alternare tensione e rilascio.
 
@@ -121,19 +143,22 @@ La nave è un **modello a sistemi e compartimenti**. Ogni sistema ha uno stato d
 
 **Regola generale:** ogni giocatore sceglie un **ruolo principale** prima della partita. Qualsiasi postazione libera può essere usata da **chiunque** a bordo, ma con efficacia ridotta se non è il proprio ruolo (es. 50-60% di velocità/precisione). Il ruolo principale dà bonus e accesso alle azioni avanzate.
 
+**Postazioni: layout fisso, occupazione variabile.** La nave ha sempre lo stesso layout con **una postazione principale per ruolo** (plancia, armi, radio, quadro energia) più **2-3 postazioni secondarie** generiche (es. rifornimento munizioni, rinforzo scafo). Con equipaggi ridotti le postazioni restano vuote ma comunque usabili: non esistono postazioni duplicate e il layout non cambia tra una partita e l'altra.
+
 ### 6.1 Capitano / Timoniere
 - Il capitano **è anche il timoniere**: guida la nave dal ponte (rotta, velocità).
 - Ha una **plancia con panoramica**: stato di tutti i sistemi, avvisi di danno, posizione delle navi alleate e nemiche note, stato dell'equipaggio (chi è vivo, dove si trova).
 - Può **assegnare ordini in tempo reale** a singoli membri o a tutti: gli ordini appaiono come notifiche sull'HUD del destinatario (es. "Motori: ripara il timone", "Artigliere: bersaglio a prua", "Tutti: allarme incendio").
-  - Ordini rapidi tramite menu radiale o scorciatoie, oltre alla voce.
+  - Ordini rapidi tramite **menu radiale con elenco fisso di circa 8-10 ordini predefiniti** (es. "Ripara il sistema", "Bersaglio a prua/poppa", "Allarme incendio", "Concentrate il fuoco", "Ripiegamento", "Tutti a postazione"), oltre alla voce. **Niente testo libero** nel prototipo.
   - Il destinatario può confermare/rifiutare con un tasto.
+- **Successione automatica:** se il capitano muore o abbandona, il ruolo capitano (timone, plancia, ordini) **passa automaticamente** a un altro membro dell'equipaggio. In assenza di un capitano esperto la plancia resta comunque usabile da chiunque con efficacia ridotta (regola generale).
 - Non fa task di riparazione. Il suo carico di lavoro deve essere alto: guidare, leggere la plancia, dare ordini e dialogare con le comunicazioni.
 - Interazione con l'esterno **non diretta**: passa tramite l'addetto alle comunicazioni.
 
 ### 6.2 Addetto ai motori
 - Gestisce propulsione ed energia. È il **ruolo tecnico principale** per riparazioni e manutenzione.
 - Azioni:
-  - Ripartire l'energia tra sistemi (armi, motori, radio) tramite un'interfaccia semplice.
+  - Ripartire l'energia tra sistemi con le **3 leve a pesi fissi** motori/armi/radio (vedi sezione 5, "Sistema energia"), evitando sovraccarichi.
   - **Riparare** sistemi danneggiati con minigiochi 3D brevi (10-30 s), per esempio:
     - ricollegare cavi per colore,
     - girare valvole in sequenza,
@@ -144,7 +169,10 @@ La nave è un **modello a sistemi e compartimenti**. Ogni sistema ha uno stato d
 
 ### 6.3 Artigliere
 - Usa la postazione armi: mira, spara, ricarica.
-- Il cannone ha **tempo di ricarica**, **munizioni** (con rifornimento, che richiede un minigioco), **brandeggio limitato** (angoli di tiro) e **traiettoria** semplificata.
+- Il cannone ha **tempo di ricarica**, **munizioni** (con rifornimento, che richiede un minigioco), **brandeggio limitato** (angoli di tiro) e **traiettoria a proiettile fisico con parabola** (gravità e tempo di volo: si punta stimando distanza e movimento del bersaglio).
+- **Due tipi di munizioni** (scelti prima del tiro, quantità configurabili):
+  - **AP (perforante):** più danno ai sistemi, meno danno allo scafo.
+  - **HE (alto esplosivo):** più danno allo scafo, probabilità di appiccare un **incendio** al compartimento colpito.
 - Il bersaglio deve essere **identificato** tramite sensori/informazioni dalla radio o dal capitano: l'artigliere ha una visuale di mira, ma l'informazione sul bersaglio arriva dalla coordinazione.
 - Quando non ci sono bersagli: **task secondarie** (manutenzione armi, controllo munizioni, calibrazione) per non restare inattivo.
 
@@ -152,7 +180,7 @@ La nave è un **modello a sistemi e compartimenti**. Ogni sistema ha uno stato d
 - Postazione radio. È **l'unico che può parlare sul canale di flotta** (vedi sezione 8).
 - Azioni:
   - Trasmettere e ricevere sul canale di flotta.
-  - **Radar/sensori** della nave: vede bersagli e navi alleate sulla mappa tattica e può marcare i contatti, condividendoli con la plancia e con le altre navi.
+  - **Radar/sensori** della nave: vede bersagli e navi alleate sulla mappa tattica e può marcare i contatti, condividendoli con la plancia e con le altre navi. **Portate iniziali (configurabili):** contatti visibili al radar entro **6-8 km**; oltre, nessun contatto (a meno di informazioni ricevute via radio dalle altre navi). Entro **~2 km** il nemico è comunque visibile a vista da chiunque (sezione 9).
   - Eseguire piccoli minigiochi di sintonizzazione per mantenere il segnale pulito sotto disturbo.
 - Fa da ponte tra capitano e flotta: raccoglie informazioni dalle altre navi, le filtra e le riferisce.
 
@@ -171,11 +199,14 @@ Obiettivo: nessun ruolo resta mai senza qualcosa di utile e **divertente** da fa
   - preparare kit di riparazione.
 - **Regola di design:** ogni task deve richiedere interazione attiva (non solo "tieni premuto un tasto") e durare 10-30 secondi.
 - I bonus hanno una **durata limitata** o un **tetto**, per non creare squilibri.
+- **Regola anti-stack:** ogni tipo di bonus **non si cumula con se stesso** (massimo 1 istanza per tipo di bonus). Ripetere lo stesso task ne **rinfresca la durata** invece di aggiungere un livello. Bonus di tipi diversi possono coesistere, ognuno con la propria durata.
 - Il riparatore (cioè chi ha il ruolo motori) non deve mai essere senza attività: se non ci sono danni, ha accesso a task di manutenzione e miglioramento prioritari per il suo ruolo.
 
 ---
 
 ## 8. Comunicazione
+
+> **Nota prototipo:** si parte con la **chat testuale** (nave e flotta) e il **menu radiale di ordini** come sostituti della voce. Il codice prevede fin da subito un'**astrazione del sistema vocale** (interfaccia con canale 3D di prossimità e canale di flotta) da riempire con Vivox o equivalente in una fase successiva. Regole di accesso identiche per voce e chat.
 
 ### Due canali
 1. **Voce di prossimità a bordo:** chi è vicino ti sente, con attenuazione per distanza. Rende la nave un ambiente vivo e dà peso alla posizione dei membri.
@@ -194,10 +225,19 @@ Obiettivo: nessun ruolo resta mai senza qualcosa di utile e **divertente** da fa
 ## 9. Combattimento e danni
 
 - **Armamento base:** un cannone principale (o una batteria) per nave, con munizioni limitate e tempo di ricarica. Secondo tipo di arma opzionale (missile) solo se resta tempo dopo aver completato tutte le fasi.
+- **Tiro:** il colpo è un **proiettile fisico con parabola** (gravità e tempo di volo). Niente hitscan: l'artigliere corregge mira e anticipo; la traiettoria è visibile.
+- **Munizioni: due tipi** (vedi sezione 6.3):
+  - **AP (perforante):** più danno ai sistemi, meno allo scafo.
+  - **HE (alto esplosivo):** più danno allo scafo, probabilità di appiccare incendi.
 - **Impatti:** i colpi danneggiano lo scafo e **possono danneggiare un sistema specifico** in base al punto di impatto (la nave ha zone di danno mappate ai sistemi).
-- **Danno localizzato:** un impatto in sala macchine danneggia i motori; un impatto a prua danneggia le armi; ecc. Le zone sono semplici (6-8) per il prototipo.
-- **Visibilità e rilevamento:** le navi nemiche si vedono a vista entro una certa distanza, oltre quella solo tramite radar/sensori dell'addetto alle comunicazioni.
-- **Giocatori ai danni:** gli impatti possono ferire o uccidere i giocatori che si trovano nel compartimento colpito (vedi sezione 10).
+- **Danno localizzato:** un impatto in sala macchine danneggia i motori; un impatto a prua danneggia le armi; ecc. Le zone sono **hitbox fisiche sulla nave (6-8)**: il punto d'impatto reale del proiettile seleziona la zona colpita (vedi sezione 5).
+- **Resistenza:** ~**8-12 colpi** in area scafo per affondare (sezione 5), tutto configurabile.
+- **Visibilità e rilevamento (valori iniziali, configurabili):**
+  - **Vista:** una nave nemica è visibile a occhio entro **~2 km**, se nella linea di vista.
+  - **Radar/sensori:** l'addetto alle comunicazioni vede i contatti entro **6-8 km** sulla mappa tattica e può condividerli con la flotta.
+  - Oltre la portata radar: nessun contatto, salvo informazioni ricevute via radio dalle navi alleate.
+- **Fuoco amico: disattivato.** I proiettili **attraversano le navi alleate** senza danneggiarle né i giocatori a bordo. Solo le navi nemiche subiscono danno.
+- **Giocatori ai danni:** l'impatto nel compartimento colpito infligce **danno d'area** proporzionale al colpo a tutti i giocatori presenti. I giocatori hanno una **barra vita**: resta ferito con vita ridotta (visibile in HUD e ai compagni), muore solo quando la vita arriva a 0. La vita a 0 gestisce respawn (sezione 10).
 - **Feedback chiaro:** ogni colpo deve avere effetti visivi, sonori e di scossa della telecamera; ogni sistema danneggiato deve avere un indicatore visibile sia in plancia sia nel luogo fisico.
 
 ---
@@ -208,11 +248,12 @@ Obiettivo: nessun ruolo resta mai senza qualcosa di utile e **divertente** da fa
 - I giocatori possono morire per danni subìti nel loro compartimento, incendi, esplosioni.
 - **Respawn a bordo** della propria nave dopo **30-60 secondi** (configurabile), in un punto sicuro (infermeria o ponte).
 - Durante l'attesa il giocatore può osservare la plancia o i compagni; non resta davanti a uno schermo nero.
-- Se la sua postazione era la tua principale, un altro membro può **sostituirlo temporaneamente** (regola delle postazioni libere della sezione 6).
+- Se la postazione occupata corrispondeva al **suo ruolo principale**, un altro membro può **sostituirlo temporaneamente** (regola delle postazioni libere della sezione 6).
 
 ### Nave in stallo (scafo a 0)
 - La nave **si ferma**, non può più sparare né interagire con l'esterno (la radio resta di sola ricezione).
 - Si attiva una **sequenza di emergenza**: serie di task che coinvolgono **tutti i ruoli** (es. motori: riavviare l'energia, artigliere: ripristinare l'alimentazione delle armi, comunicazioni: ristabilire il segnale, capitano: coordinare e confermare il riavvio).
+- **Ruoli assenti:** se un ruolo necessario non è presente a bordo (giocatore morto, in attesa di respawn, assente o nave con equipaggio ridotto), il task di quel ruolo **va affrontato da un altro membro dell'equipaggio** al suo posto, con efficacia ridotta (regola postazioni della sezione 6). Con 2 giocatori la sequenza si riduce ai task dei ruoli presenti: lo stallo resta **sempre recuperabile** con chi c'è a bordo.
 - Se completate entro **60-90 secondi**, la nave **torna operativa** con una frazione di scafo (es. 30%).
 - Se la nave subisce un altro colpo mentre è in stallo, oppure scade il tempo, viene **affondata definitivamente**.
 
@@ -243,7 +284,7 @@ Obiettivo: nessun ruolo resta mai senza qualcosa di utile e **divertente** da fa
 - **Tutti:** indicatore di vita, ordine attivo del capitano, indicatori della propria postazione, mini-mappa della nave con eventuali emergenze.
 - **Capitano:** plancia con stato sistemi, lista equipaggio, mappa tattica, menu ordini rapidi.
 - **Comunicazioni:** mappa radar, lista contatti, indicatore del canale di flotta.
-- **Artigliere:** mirino, munizioni, ricarica, indicatore dell'arco di tiro.
+- **Artigliere:** mirino, munizioni, ricarica, indicatore dell'arco di tiro, tipo di munizione selezionata (AP/HE).
 - **Motori:** pannello energia, lista sistemi danneggiati con priorità.
 - Testi e UI in **italiano** (struttura localizzabile).
 
@@ -254,7 +295,7 @@ Obiettivo: nessun ruolo resta mai senza qualcosa di utile e **divertente** da fa
 - **Autorità del server** su: posizione/velocità delle navi, stato dei sistemi, danni, salute dei giocatori, risultato dei minigiochi (il client può eseguire l'interazione, il server convalida l'esito).
 - **Sincronizzazione della nave:** le navi si muovono sul server; i giocatori che camminano a bordo hanno una **posizione relativa alla nave**, per evitare scatti.
 - **Eventi:** danni, incendi, ordini del capitano e messaggi radio come messaggi di rete affidabili.
-- **Voce:** gestita dal servizio esterno, con canali: uno per posizione 3D a bordo, uno per la flotta (con permesso di trasmissione limitato).
+- **Voce:** architettata come servizio esterno con canali: uno per posizione 3D a bordo, uno per la flotta (con permesso di trasmissione limitato). **Nel prototipo il canale vocale è rappresentato dalla chat testuale** con le stesse regole di accesso; l'interfaccia resta quella definitiva per inserire Vivox o equivalente senza riscritture.
 - **Test locali:** possibilità di avviare più istanze sulla stessa macchina per provare host e client.
 - **Latenza:** target di gioco accettabile fino a ~150 ms; usa interpolazione per navi e giocatori.
 
@@ -281,7 +322,7 @@ Ogni fase ha **obiettivo**, **da fare** e **criteri di accettazione**. Non passa
 - **Accettazione:** ogni postazione può essere occupata, con interfaccia base; un giocatore non specializzato può usarla con efficacia ridotta verificabile.
 
 ### Fase 4 — Sistemi nave e danni
-- **Da fare:** sistemi della sezione 5, zone di danno, eventi (incendi, falle, sovraccarichi), degrado nel tempo, indicatori in plancia.
+- **Da fare:** sistemi della sezione 5 (incluso **sistema energia a 3 leve**), zone di danno con hitbox fisiche, eventi (incendi, falle, sovraccarichi), degrado nel tempo, indicatori in plancia.
 - **Accettazione:** un danno simulato provoca un evento che peggiora se ignorato e che si risolve riparando; la plancia mostra lo stato in tempo reale.
 
 ### Fase 5 — Minigiochi di riparazione e task comuni
@@ -289,16 +330,16 @@ Ogni fase ha **obiettivo**, **da fare** e **criteri di accettazione**. Non passa
 - **Accettazione:** ogni minigioco dura 10-30 secondi, ha esito successo/fallimento e produce l'effetto previsto sul sistema o sul bonus.
 
 ### Fase 6 — Combattimento tra navi
-- **Da fare:** cannone con mira/ricarica/munizioni, impatti, danno localizzato, 2 navi che si sparano, vittoria/sconfitta per scafo a 0.
-- **Accettazione:** due navi controllate da giocatori possono ingaggiarsi e affondarsi; i danni colpiscono sistemi diversi in base al punto d'impatto.
+- **Da fare:** cannone con mira/ricarica/munizioni (**proiettile fisico con parabola**, **AP e HE**), impatti, danno localizzato tramite **hitbox di zona (6-8)**, 2 navi che si sparano, vittoria/sconfitta per scafo a 0.
+- **Accettazione:** due navi controllate da giocatori possono ingaggiarsi e affondarsi (~8-12 colpi); il punto d'impatto reale seleziona la zona e quindi il sistema danneggiato; AP e HE hanno effetti distinguibili; i colpi alleati non danneggiano la nave amica.
 
 ### Fase 7 — Morte, respawn, stallo, fine partita
 - **Da fare:** morte e respawn dei giocatori, nave in stallo con sequenza di emergenza, affondamento definitivo, modalità spettatore, condizione di vittoria e limite di 20 minuti con punteggio.
 - **Accettazione:** un ciclo completo di partita arriva a un vincitore; lo stallo si può recuperare o termina con l'affondamento.
 
 ### Fase 8 — Comunicazioni e ordini
-- **Da fare:** voce di prossimità, canale di flotta riservato all'addetto alle comunicazioni, radar/contatti condivisi, ordini del capitano con notifiche, ping e chat testuale.
-- **Accettazione:** il capitano assegna un ordine e il destinatario lo vede in HUD; le comunicazioni tra due navi funzionano solo tramite l'addetto alle comunicazioni.
+- **Da fare:** chat testuale nave e flotta con le **regole di accesso della voce** (canale di flotta riservato all'addetto alle comunicazioni), radar/contatti condivisi, ordini del capitano con notifiche, ping. L'**astrazione del sistema vocale** è già predisposta: la voce vera e propria (Vivox o equivalente) si collega qui solo se disponibile senza bloccare la fase, altrimenti la chat resta il sostituto ufficiale.
+- **Accettazione:** il capitano assegna un ordine e il destinatario lo vede in HUD; le comunicazioni tra due navi funzionano solo tramite l'addetto alle comunicazioni (chat di flotta accessibile solo a chi trasmette); il codice vocale è intercambiabile senza modifiche alle regole.
 
 ### Fase 9 — Flotta (2 navi per squadra) e ritmo
 - **Da fare:** partita completa 2 contro 2 navi (4 vs 4 giocatori per nave = 16 giocatori), direttore di intensità, mappa con isole, bilanciamento iniziale.
@@ -342,14 +383,24 @@ Predisponi nel codice interfacce e strutture dati (`ShipClass`, `Role`, `Weapon`
 - Ambientazione contemporanea; prima persona 3D; simulazione impegnativa con azioni brevi.
 - 2 navi per squadra, 4 giocatori per nave, una sola classe di nave nel prototipo.
 - 4 ruoli: capitano/timoniere, motori, artigliere, comunicazioni.
-- Ruolo principale scelto prima della partita, postazioni usabili da chiunque con efficacia ridotta.
-- Abbordaggi rimandati; respawn dei giocatori a bordo in 30-60 s; nave in stallo con task di emergenza.
-- Vittoria: affondare la flotta avversaria, con limite di 20 minuti e vittoria ai punti.
+- Ruolo principale scelto prima della partita, postazioni usabili da chiunque con efficacia ridotta. **Layout postazioni fisso, occupazione variabile.**
+- Abbordaggi rimandati; respawn dei giocatori a bordo in 30-60 s; nave in stallo con task di emergenza. **Ruoli assenti durante lo stallo: coperti da un altro membro dell'equipaggio.**
+- Vittoria: affondare la flotta avversaria, con limite di 20 minuti e vittoria ai punti **con formula definita (sezione 4)**.
 - Unity 6.6, PC, multiplayer.
+- **Incontri:** mappa piccola (pochi km), spawn opposti, convergenza entro il primo minuto (stile World of Warships).
+- **Tiro:** proiettile fisico con parabola; munizioni **AP e HE**; zone di danno = **hitbox fisiche 6-8**; **~8-12 colpi** per affondare; **fuoco amico disattivato**.
+- **Rilevamento:** vista ~2 km, radar 6-8 km.
+- **Danno ai giocatori:** barra vita con **danno d'area** nel compartimento colpito.
+- **Collisioni:** isole bloccanti con danno leggero, confini a muro invisibile, nessun arenamento.
+- **Energia:** 3 leve a pesi fissi (motori/armi/radio), sovraccarico se eccesso di richiesta.
+- **Eventi incendio/falla:** ciascuno risolto con un minigioco dedicato.
+- **Capitano assente:** successione automatica del ruolo a un altro membro; ordini da **elenco fisso** di ~8-10 voci, niente testo libero.
+- **Bonus dei task:** nessuno stack per tipo; ripetere il task rinfresca la durata.
+- **Voce:** nel prototipo si parte da **chat testuale + ordini radiali**, con astrazione pronta per Vivox o equivalente.
 
 ### Ancora aperte (decide l'agente con la soluzione più semplice e la annota in `DECISIONS.md`)
-- Soluzione voce definitiva (Vivox o altro).
+- Soluzione voce definitiva (Vivox o altro): da scegliere quando si reintroduce la voce, il prototipo parte con la chat.
 - Server dedicato o host come modalità principale di test.
-- Valori esatti di bilanciamento (danni, tempi, bonus).
+- Valori esatti di bilanciamento (danni, tempi, bonus) — gli ordini di grandezza sono definiti, i numeri precisi no.
 - Tipo preciso di minigiochi oltre ai 3 minimi.
-- Se introdurre un secondo tipo di arma nel prototipo.
+- Se introdurre un secondo tipo di arma (missile) nel prototipo.
