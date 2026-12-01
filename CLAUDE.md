@@ -6,7 +6,7 @@ Guida operativa per Claude Code in questo repository.
 
 - Prototipo PvP navale 3D in prima persona, multiplayer. Unity 6.6, PC (Windows), URP, Input System, Netcode for GameObjects + Unity Transport.
 - **Fonte di verità:** `NAVAL_PVP_prototipo_spec.md` (in italiano). Leggila prima di iniziare qualsiasi lavoro. Questo file contiene solo regole operative: i dettagli di gioco stanno nella spec (§4-§10 regole, ruoli, sistemi, danni, stallo; §13 architettura; §14 fasi). Se spec e questo file si contraddicono, segnalalo all'utente invece di scegliere da solo.
-- **Stato attuale:** nessuna fase completata. Fase 0 non iniziata: non esistono ancora progetto Unity, script di build o test. Aggiorna questa riga a ogni fase completata.
+- **Stato attuale:** fase 0 completata (setup progetto). Prossima: fase 1 (nave e movimento, singleplayer). Aggiorna questa riga a ogni fase completata.
 
 ## Workflow
 
@@ -55,11 +55,18 @@ Guida operativa per Claude Code in questo repository.
 
 ## Build, avvio e test
 
-Non ancora definiti. Quando esistono (fase 0), scrivi qui:
-- comando di build batchmode;
-- comando del Test Runner da riga di comando;
-- come avviare host + client in locale;
-- layout di cartelle e assembly.
+Progetto Unity in `Game/` (Unity 6000.6.11f1). Comandi dalla root del repository, con la Unity CLI (`unity`):
+- **Build batchmode (Windows):** `unity build Game --target StandaloneWindows64 --output Game/Build/Windows/Vessels.exe`
+- **Test con Editor chiuso:** `unity test Game --mode EditMode --output <cartella fuori dal repo>/editmode.xml` (exit 0 = tutti passati, 8 = test falliti).
+- **Test con Editor aperto:** `unity command test run --mode editor --project-path Game` (`unity test` rifiuta un progetto già aperto).
+- **Aprire il progetto:** `unity open Game`; attendere con `unity status --until-ready --project-path Game`. Il pacchetto `com.unity.pipeline` permette di pilotare l'Editor aperto (`unity command ...`).
+- **Host + client in locale:** non ancora disponibile (fase 2).
+
+Layout:
+- `Game/Assets/Scenes/Main.unity`: unica scena in build.
+- `Game/Assets/Scripts/<Modulo>/`: un'assembly per modulo, `Vessels.Core`, `Vessels.Ship`, `Vessels.Roles`, `Vessels.Combat`, `Vessels.Networking`, `Vessels.UI`. `Vessels.Core` non dipende da nulla; grafo proposto in `DECISIONS.md`.
+- `Game/Assets/Tests/EditMode/`: assembly `Vessels.Tests.EditMode`. `AssemblyGraphTests` verifica che il grafo delle assembly resti aciclico e che Core non dipenda da altro.
+- `Game/Build/`: output delle build, ignorato da git.
 
 ## Filosofia di ingegneria
 
