@@ -5,7 +5,15 @@
         "Vessels.Core",
         "Vessels.Ship",
         "Vessels.Roles",
-        "UnityEngine.UI"
+        "Vessels.Networking",
+        "Vessels.UI",
+        "UnityEngine.UI",
+        "Unity.InputSystem",
+        "Unity.Netcode.Runtime",
+        "Unity.Netcode.Editor",
+        "Unity.Localization",
+        "Unity.Localization.Editor",
+        "Unity.Addressables.Editor"
     ],
     "includePlatforms": [
         "Editor"

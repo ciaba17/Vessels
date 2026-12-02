@@ -28,6 +28,10 @@ namespace Vessels.Roles.Crew
         [Tooltip("Maximum distance at which a station can be used, metres.")]
         [Min(0f)] public float interactRange;
 
+        [Tooltip("Extra reach the server allows when checking a station request, for the delay with which it " +
+                 "sees the crew member's position, metres.")]
+        [Min(0f)] public float reachValidationTolerance;
+
         public static CrewMovementSettings Default => new CrewMovementSettings
         {
             walkSpeed = 4f,
@@ -37,6 +41,7 @@ namespace Vessels.Roles.Crew
             lookSensitivity = 0.1f,
             maxPitch = 85f,
             interactRange = 2.5f,
+            reachValidationTolerance = 1f,
         };
     }
 }

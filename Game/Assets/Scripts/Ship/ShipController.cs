@@ -8,6 +8,8 @@ namespace Vessels.Ship
     /// Drives a ship: applies helm input, steps the kinematic model and places the hull on the waves.
     /// Runs before every other gameplay script so that crew standing on board (children of this
     /// transform) always move with the deck of the current frame.
+    /// On the simulating peer (server, or offline) it runs the model; elsewhere it is fed the
+    /// server's state through <see cref="ApplyRemoteState"/> and only places the hull.
     /// </summary>
     [DefaultExecutionOrder(ExecutionOrder)]
     public sealed class ShipController : MonoBehaviour
@@ -26,6 +28,9 @@ namespace Vessels.Ship
         public HelmState Helm => helm;
         public ShipMotionState Motion => motion;
         public ShipMovementSettings MovementSettings => movement.Settings;
+
+        /// <summary>True when this peer runs the ship model; false when it follows a remote simulation.</summary>
+        public bool IsSimulating { get; set; } = true;
 
         /// <summary>
         /// Continuous helm input for this frame: throttle and rudder lever movement in [-1, 1].
@@ -47,6 +52,13 @@ namespace Vessels.Ship
             helm = new HelmState(throttle, rudder);
         }
 
+        /// <summary>Sets the state simulated elsewhere, for this frame. Used when not simulating.</summary>
+        public void ApplyRemoteState(in ShipMotionState remoteMotion, in HelmState remoteHelm)
+        {
+            motion = remoteMotion;
+            helm = remoteHelm;
+        }
+
         private void Awake()
         {
             var position = transform.position;
@@ -57,12 +69,12 @@ namespace Vessels.Ship
 
         private void Update()
         {
-            var deltaTime = Time.deltaTime;
-            var settings = movement.Settings;
+            if (IsSimulating)
+            {
+                Simulate(Time.deltaTime);
+            }
 
-            helm = helm.Adjust(helmInput.x, helmInput.y, settings, deltaTime);
             helmInput = Vector2.zero;
-            motion = ShipKinematics.Step(motion, helm, settings, deltaTime);
 
             var pose = ShipWaveMotion.ComputePose(
                 motion, waterlineHeight, sea.Waves, waveMotion.Settings, SeaConfig.CurrentTime);
@@ -70,6 +82,13 @@ namespace Vessels.Ship
 
             // Crew controllers query physics against the deck later this frame.
             Physics.SyncTransforms();
+        }
+
+        private void Simulate(float deltaTime)
+        {
+            var settings = movement.Settings;
+            helm = helm.Adjust(helmInput.x, helmInput.y, settings, deltaTime);
+            motion = ShipKinematics.Step(motion, helm, settings, deltaTime);
         }
     }
 }

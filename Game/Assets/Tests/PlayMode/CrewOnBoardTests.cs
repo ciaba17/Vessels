@@ -96,7 +96,8 @@ namespace Vessels.Tests.PlayMode
             Assert.Greater(Mathf.Abs(Mathf.DeltaAngle(startHeading, controller.Motion.HeadingDegrees)),
                 MinHeadingChangeDegrees, "Ship should have turned");
             var drift = Vector3.Distance(startLocalPosition, crew.transform.localPosition);
-            Assert.Less(drift, MaxDriftWhileStanding, $"Crew slid {drift:F4} m on the deck");
+            Assert.Less(drift, MaxDriftWhileStanding,
+                $"Crew slid {drift:F4} m on the deck, from {startLocalPosition:F4} to {crew.transform.localPosition:F4}");
         }
 
         [UnityTest]
